@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-header"><div><div class="page-kicker">Analysis</div><h1>Air Quality Reports</h1></div><div class="page-actions"><a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}&export=csv"><i class="bi bi-file-earmark-spreadsheet me-1"></i>CSV</a><a class="btn btn-outline-danger" href="?{{ request.GET.urlencode }}&export=pdf"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</a></div></div>
+<form class="filter-panel row g-2"><div class="col-md-4"><label class="form-label mb-1">Sensor node</label><select name="node" class="form-select"><option value="">All nodes</option>{% for n in nodes %}<option value="{{ n.pk }}">{{ n.node_id }}</option>{% endfor %}</select></div><div class="col-md-3"><label class="form-label mb-1">Start date</label><input type="date" name="start" class="form-control"></div><div class="col-md-3"><label class="form-label mb-1">End date</label><input type="date" name="end" class="form-control"></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="bi bi-graph-up me-1"></i>Generate</button></div></form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Metric</th><th>Average</th><th>Maximum</th><th>Minimum</th></tr></thead><tbody>
+<tr><td>Temperature (C)</td><td>{{ averages.temp|default:"--"|floatformat:1 }}</td><td>{{ maxima.temp|default:"--"|floatformat:1 }}</td><td>{{ minima.temp|default:"--"|floatformat:1 }}</td></tr>
+<tr><td>Humidity (%)</td><td>{{ averages.humidity|default:"--"|floatformat:1 }}</td><td>{{ maxima.humidity|default:"--"|floatformat:1 }}</td><td>{{ minima.humidity|default:"--"|floatformat:1 }}</td></tr>
+<tr><td>AQI</td><td>{{ averages.aqi|default:"--"|floatformat:1 }}</td><td>{{ maxima.aqi|default:"--" }}</td><td>{{ minima.aqi|default:"--" }}</td></tr>
+<tr><td>eCO2 (ppm)</td><td>{{ averages.eco2|default:"--"|floatformat:0 }}</td><td>{{ maxima.eco2|default:"--" }}</td><td>{{ minima.eco2|default:"--" }}</td></tr>
+<tr><td>TVOC (ppb)</td><td>{{ averages.tvoc|default:"--"|floatformat:0 }}</td><td>{{ maxima.tvoc|default:"--" }}</td><td>{{ minima.tvoc|default:"--" }}</td></tr>
+</tbody></table></div>
+<p><strong>Warning readings:</strong> {{ counts.warning }} | <strong>Dangerous readings:</strong> {{ counts.dangerous }}</p>
+{% endblock %}

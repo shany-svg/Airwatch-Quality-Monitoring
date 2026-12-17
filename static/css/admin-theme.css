@@ -1,0 +1,257 @@
+:root {
+  --primary: #1d5b82;
+  --secondary: #102438;
+  --accent: #73c5aa;
+  --primary-fg: #ffffff;
+  --body-fg: #172033;
+  --body-bg: #f3f6fa;
+  --body-quiet-color: #64748b;
+  --body-loud-color: #0b1728;
+  --header-bg: #0b1728;
+  --header-color: #ffffff;
+  --breadcrumbs-bg: #173249;
+  --breadcrumbs-fg: #dce8f3;
+  --link-fg: #1d5b82;
+  --link-hover-color: #123d5b;
+  --hairline-color: #dce4ec;
+  --border-color: #dce4ec;
+  --darkened-bg: #f5f8fb;
+  --selected-bg: #e8f2f8;
+  --selected-row: #eef6fa;
+}
+
+body {
+  color: #172033;
+  background: #f3f6fa;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+#header {
+  min-height: 68px;
+  padding: 12px 28px;
+  border-bottom: 3px solid #73c5aa;
+  background: #0b1728;
+  color: #fff;
+}
+
+#branding {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+#site-name {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+#site-name a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+}
+
+.airwatch-admin-mark {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .1);
+  color: #9de0c8;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+
+#user-tools {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+#user-tools a,
+#user-tools button {
+  color: #fff;
+}
+
+#user-tools a:hover,
+#user-tools button:hover {
+  color: #9de0c8;
+}
+
+#user-tools #logout-form {
+  display: inline;
+}
+
+#user-tools #logout-form button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.airwatch-admin-back {
+  padding: 8px 28px;
+  background: #102438;
+  text-align: right;
+}
+
+.airwatch-admin-back a {
+  color: #dce8f3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.breadcrumbs {
+  padding: 10px 28px;
+  background: #173249;
+  color: #dce8f3;
+}
+
+.breadcrumbs a {
+  color: #fff;
+}
+
+.main {
+  background: #f3f6fa;
+}
+
+#nav-sidebar {
+  width: 250px;
+  border-right: 1px solid #dce4ec;
+  background: #fff;
+}
+
+#nav-sidebar a {
+  color: #334155;
+}
+
+#nav-sidebar a:hover,
+#nav-sidebar .current-model {
+  background: #e8f2f8;
+  color: #123d5b;
+}
+
+#content {
+  padding: 24px 30px 36px;
+}
+
+#content h1 {
+  margin-bottom: 18px;
+  color: #0b1728;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+#content-main .module,
+#content-main #changelist,
+#content-main .inline-group,
+#content-main .submit-row {
+  overflow: hidden;
+  border: 1px solid #dce4ec;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(15, 35, 55, .045);
+}
+
+#content-main .module h2,
+#content-main .module caption,
+#content-main .inline-group h2 {
+  padding: 12px 15px;
+  background: #f5f8fb;
+  color: #173249;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#content-main #result_list thead th {
+  padding: 11px 12px;
+  background: #f5f8fb;
+  color: #475569;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+#content-main #result_list td,
+#content-main #result_list th {
+  border-bottom: 1px solid #e8edf2;
+}
+
+#content-main #result_list tbody tr:hover {
+  background: #f4f9fc;
+}
+
+#content-main #toolbar,
+#content-main #changelist-filter {
+  border-color: #dce4ec;
+  background: #fff;
+}
+
+#content-main input,
+#content-main select,
+#content-main textarea {
+  max-width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+
+#content-main input:focus,
+#content-main select:focus,
+#content-main textarea:focus {
+  border-color: #1d5b82;
+  outline: 2px solid rgba(29, 91, 130, .14);
+}
+
+#content-main .button,
+#content-main input[type="submit"],
+#content-main input[type="button"],
+#content-main .submit-row input,
+#content-main .object-tools a {
+  border: 1px solid #1d5b82;
+  border-radius: 6px;
+  background: #1d5b82;
+  color: #fff;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+
+#content-main .button:hover,
+#content-main input[type="submit"]:hover,
+#content-main .submit-row input:hover,
+#content-main .object-tools a:hover {
+  background: #123d5b;
+}
+
+#content-main .deletelink,
+#content-main a.deletelink,
+#content-main .submit-row input.deletelink {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.messagelist li {
+  border-radius: 7px;
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  #header {
+    padding: 12px 16px;
+  }
+
+  #content {
+    padding: 18px 14px 28px;
+  }
+
+  .airwatch-admin-back,
+  .breadcrumbs {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}

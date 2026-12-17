@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-kicker">Administration</div><h1>System Settings</h1></div>
+</div>
+<section class="content-card col-lg-9 mb-4">
+  <div class="panel-heading"><div><span class="panel-kicker">Application defaults</span><h2>Global Settings</h2></div></div>
+  <p class="text-secondary small">These values are used as the starting thresholds for newly registered nodes. Each node can be customized individually below.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      {% for field in form %}
+      <div class="col-md-6">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <button class="btn btn-primary mt-3"><i class="bi bi-check2 me-1"></i>Save global settings</button>
+  </form>
+</section>
+
+<section class="content-card col-lg-9">
+  <div class="panel-heading">
+    <div><span class="panel-kicker">Network configuration</span><h2>Sensor Nodes</h2></div>
+    <a class="btn btn-primary" href="{% url 'node_create' %}"><i class="bi bi-plus-lg me-1"></i>Add node</a>
+  </div>
+  <p class="text-secondary small">Register additional devices and configure independent thresholds for each room.</p>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Node</th><th>Location</th><th>Temperature range</th><th>Humidity range</th><th>Active</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for node in nodes %}
+        <tr>
+          <td><strong>{{ node.node_name }}</strong><small class="d-block text-secondary">{{ node.node_id }}</small></td>
+          <td>{{ node.location }}</td>
+          <td>{{ node.temperature_low }} to {{ node.temperature_high }} C</td>
+          <td>{{ node.humidity_low }} to {{ node.humidity_high }}%</td>
+          <td>{% if node.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'node_edit' node.pk %}">Thresholds</a>
+            <a class="btn btn-sm btn-outline-danger ms-1" href="{% url 'node_delete' node.pk %}">Delete</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-secondary">No nodes registered.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

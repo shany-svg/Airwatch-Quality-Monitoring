@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login - AirWatch WSN{% endblock %}
+{% block anonymous %}
+<main class="login-page">
+  <form class="login-card" method="post">
+    {% csrf_token %}
+    <div class="login-brand"><span class="brand-mark"><i class="bi bi-wind"></i></span><span><strong>AirWatch WSN</strong><small>Indoor Environment Monitoring</small></span></div>
+    <h1>Account Sign In</h1>
+    <p class="text-secondary mb-4">Enter your credentials to access the monitoring system.</p>
+    {% if form.errors %}<div class="alert alert-danger">Invalid username or password.</div>{% endif %}
+    <div class="mb-3"><label class="form-label" for="id_username">Username</label><input class="form-control" type="text" name="username" id="id_username" autocomplete="username" required></div>
+    <div class="mb-4"><label class="form-label" for="id_password">Password</label><input class="form-control" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary w-100">Sign in securely</button>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><div class="page-kicker">Records</div><h1>Sensor History</h1></div><a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}&export=csv"><i class="bi bi-download me-1"></i>Export CSV</a></div>
+<form class="filter-panel row g-2">
+  <div class="col-md-2"><label class="form-label mb-1">Node</label><select name="node" class="form-select"><option value="">All nodes</option>{% for n in nodes %}<option value="{{ n.pk }}">{{ n.node_id }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label mb-1">Location</label><input name="location" class="form-control" placeholder="Location"></div>
+  <div class="col-md-2"><label class="form-label mb-1">Status</label><select name="status" class="form-select"><option value="">All statuses</option><option>NORMAL</option><option>WARNING</option><option>DANGEROUS</option></select></div>
+  <div class="col-md-2"><label class="form-label mb-1">Start date</label><input name="start" type="date" class="form-control"></div>
+  <div class="col-md-2"><label class="form-label mb-1">End date</label><input name="end" type="date" class="form-control"></div>
+  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Apply filters</button></div>
+</form>
+<div class="table-responsive"><table class="table table-striped"><thead><tr><th><a href="?sort=-recorded_at">Recorded</a></th><th>Node</th><th>Temperature</th><th>Humidity</th><th>AQI</th><th>eCO2</th><th>TVOC</th><th>Status</th><th>Source</th></tr></thead><tbody>{% for r in page.object_list %}<tr><td>{{ r.recorded_at }}</td><td><strong>{{ r.sensor_node.node_id }}</strong></td><td>{{ r.temperature }} C</td><td>{{ r.humidity }}%</td><td>{{ r.aqi }}</td><td>{{ r.eco2 }} ppm</td><td>{{ r.tvoc }} ppb</td><td><span class="badge {% if r.air_quality_status == 'NORMAL' %}text-bg-success{% elif r.air_quality_status == 'WARNING' %}text-bg-warning{% else %}text-bg-danger{% endif %}">{{ r.air_quality_status }}</span></td><td>{{ r.is_simulated|yesno:"Test data,ESP/Device" }}</td></tr>{% empty %}<tr><td colspan="9" class="text-center py-5 text-secondary">No sensor readings found.</td></tr>{% endfor %}</tbody></table></div>
+<nav class="d-flex justify-content-end gap-3 mt-3">{% if page.has_previous %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}<span class="align-self-center text-secondary">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn btn-outline-secondary btn-sm" href="?page={{ page.next_page_number }}">Next</a>{% endif %}</nav>
+{% endblock %}

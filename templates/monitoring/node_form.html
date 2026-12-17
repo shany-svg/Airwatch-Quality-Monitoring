@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-kicker">Network configuration</div><h1>{{ title }}</h1></div>
+</div>
+<form method="post" class="content-card col-xl-9">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3 mb-4">
+    {% for field in form %}
+      {% if field.name == "node_id" or field.name == "node_name" or field.name == "location" or field.name == "description" or field.name == "is_active" %}
+      <div class="{% if field.name == 'description' %}col-12{% else %}col-md-6{% endif %}">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="threshold-form-heading"><span class="panel-kicker">Node-specific thresholds</span><p class="text-secondary small mb-0">These limits affect this node's air-quality status, alarms, and the configuration returned to its ESP32.</p></div>
+  <div class="row g-3">
+    {% for field in form %}
+      {% if field.name != "node_id" and field.name != "node_name" and field.name != "location" and field.name != "description" and field.name != "is_active" %}
+      <div class="col-md-6 col-lg-4">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="d-flex gap-2 mt-4"><button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Save node</button><a class="btn btn-outline-secondary" href="{% url 'settings' %}">Cancel</a></div>
+</form>
+{% endblock %}

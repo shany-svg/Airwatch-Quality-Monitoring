@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-kicker">Operations overview</div><h1>Indoor Air Quality Dashboard</h1></div>
+  <div class="page-actions"><span class="live-indicator"><span></span>Live monitoring</span></div>
+</div>
+<section class="dashboard-status-grid mb-4">
+  <div class="status-metric"><div class="status-icon neutral"><i class="bi bi-broadcast"></i></div><div><span>Total nodes</span><strong id="liveTotalNodes">{{ total_nodes }}</strong></div></div>
+  <div class="status-metric"><div class="status-icon online"><i class="bi bi-check2-circle"></i></div><div><span>Online</span><strong id="liveOnlineNodes">{{ online_nodes }}</strong></div></div>
+  <div class="status-metric"><div class="status-icon warning"><i class="bi bi-exclamation-circle"></i></div><div><span>Warning</span><strong id="liveWarningNodes">{{ warning_nodes }}</strong></div></div>
+  <div class="status-metric"><div class="status-icon offline"><i class="bi bi-slash-circle"></i></div><div><span>Offline</span><strong id="liveOfflineNodes">{{ offline_nodes }}</strong></div></div>
+  <div class="status-metric"><div class="status-icon danger"><i class="bi bi-bell"></i></div><div><span>Active alarms</span><strong id="liveActiveAlarms">{{ active_alarms }}</strong></div></div>
+</section>
+
+<section class="dashboard-main-grid mb-4">
+  <div class="overview-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">Environment averages</span><h2>Current Conditions</h2></div><span class="data-window">Last 5 minutes</span></div>
+    <div class="environment-grid">
+      <div class="environment-metric"><div class="environment-icon"><i class="bi bi-thermometer-half"></i></div><div><span>Temperature</span><strong id="liveTemperature">{{ totals.temperature|default:"--"|floatformat:1 }}<small>C</small></strong></div></div>
+      <div class="environment-metric"><div class="environment-icon"><i class="bi bi-droplet"></i></div><div><span>Humidity</span><strong id="liveHumidity">{{ totals.humidity|default:"--"|floatformat:1 }}<small>%</small></strong></div></div>
+      <div class="environment-metric"><div class="environment-icon"><i class="bi bi-lungs"></i></div><div><span>AQI</span><strong id="liveAqi">{{ totals.aqi|default:"--"|floatformat:1 }}</strong></div></div>
+      <div class="environment-metric"><div class="environment-icon"><i class="bi bi-cloud"></i></div><div><span>eCO2</span><strong id="liveEco2">{{ totals.eco2|default:"--"|floatformat:0 }}<small>ppm</small></strong></div></div>
+      <div class="environment-metric"><div class="environment-icon"><i class="bi bi-radioactive"></i></div><div><span>TVOC</span><strong id="liveTvoc">{{ totals.tvoc|default:"--"|floatformat:0 }}<small>ppb</small></strong></div></div>
+    </div>
+  </div>
+  <div class="trend-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">Recent readings</span><h2>Sensor Trend</h2></div></div>
+    <canvas id="dashboardTrendChart"></canvas>
+  </div>
+</section>
+
+<section class="dashboard-insight-grid mb-4">
+  <div class="health-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">System health</span><h2>Air Quality Index</h2></div></div>
+    <div class="health-gauge" id="liveHealthGauge" data-score="{{ health_score }}">
+      <div class="health-gauge-ring"><div class="health-gauge-value"><strong id="liveHealthScore">{{ health_score }}</strong><span>/100</span></div></div>
+      <div class="health-gauge-copy"><span id="liveHealthLabel">{{ health_label }}</span><small>Overall environmental condition</small></div>
+    </div>
+  </div>
+  <div class="communication-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">Network status</span><h2>Node Communication</h2></div></div>
+    <div class="communication-list" id="liveCommunicationList">
+      {% for node in communication_nodes %}
+      <div class="communication-item" data-communication-node="{{ node.node_id }}">
+        <span class="communication-node-dot {% if node.status == 'Online' %}online{% elif node.status == 'Warning' %}warning{% else %}offline{% endif %}"></span>
+        <div><strong>{{ node.node_name }}</strong><small>{{ node.node_id }}</small></div>
+        <span class="communication-time">{% if node.last_seen %}{{ node.last_seen|timesince }} ago{% else %}No signal{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="alert-feed-panel">
+    <div class="panel-heading"><div><span class="panel-kicker">Live incidents</span><h2>Active Alerts</h2></div><a href="{% url 'alarm_list' %}">View all</a></div>
+    <div class="alert-feed" id="liveAlertFeed">
+      {% for alarm in active_alarm_items %}
+      <div class="alert-feed-item {% if alarm.severity == 'DANGEROUS' %}danger{% elif alarm.severity == 'WARNING' %}warning{% endif %}">
+        <span class="alert-feed-icon"><i class="bi bi-exclamation-triangle"></i></span>
+        <div><strong>{{ alarm.alarm_type }}</strong><small>{{ alarm.sensor_node.node_id }} &middot; {{ alarm.created_at|timesince }} ago</small></div>
+      </div>
+      {% empty %}
+      <div class="alert-feed-empty"><i class="bi bi-shield-check"></i><span>No active incidents</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="node-section-heading"><div><span class="panel-kicker">Monitoring network</span><h2>Sensor Nodes</h2></div><span class="node-count">{{ nodes.count }} registered</span></div>
+<div class="row g-3 node-grid">
+{% for node in nodes %}
+{% with latest=node.readings.first %}
+<div class="col-md-6 col-xl-4"><article class="sensor-node-card" data-node-id="{{ node.node_id }}" data-status="{{ node.status }}" data-air-status="{{ latest.air_quality_status|default:'' }}">
+  <div class="sensor-card-header">
+    <div class="sensor-node-icon"><i class="bi bi-broadcast-pin"></i></div>
+    <div class="sensor-node-title"><h2>{{ node.node_name }}</h2><div class="node-location">{{ node.node_id }} &middot; {{ node.location }}</div></div>
+    <span class="node-status-pill {% if node.status == 'Online' %}is-online{% elif node.status == 'Warning' %}is-warning{% else %}is-offline{% endif %}" data-status-pill><i></i><span data-status-text>{{ node.status }}</span></span>
+  </div>
+  <div class="sensor-card-meta">
+    <span><i class="bi bi-clock-history"></i>{% if node.last_seen %}Updated {{ node.last_seen|timesince }} ago{% else %}Never updated{% endif %}</span>
+    {% if node.active_alarm_count %}<span class="sensor-alarm-count" data-alarm-summary><i class="bi bi-bell-fill"></i>{{ node.active_alarm_count }} active</span>{% else %}<span class="sensor-alarm-clear" data-alarm-summary><i class="bi bi-shield-check"></i>No active alarms</span>{% endif %}
+  </div>
+  {% if latest %}
+  <div class="sensor-primary-reading">
+    <div class="sensor-air-state"><span>Air quality status</span><strong class="quality-{{ latest.air_quality_status|lower }}" data-air-quality><i></i><span data-air-quality-text>{{ latest.air_quality_status }}</span></strong></div>
+    {% if latest.is_simulated %}<span class="test-data-pill"><i class="bi bi-flask"></i>Test data</span>{% endif %}
+  </div>
+  <div class="sensor-reading-grid">
+    <div><span><i class="bi bi-thermometer-half"></i>Temperature</span><strong data-reading="temperature">{{ latest.temperature }}<small>C</small></strong></div>
+    <div><span><i class="bi bi-droplet"></i>Humidity</span><strong data-reading="humidity">{{ latest.humidity }}<small>%</small></strong></div>
+    <div><span><i class="bi bi-lungs"></i>AQI</span><strong data-reading="aqi">{{ latest.aqi }}</strong></div>
+    <div><span><i class="bi bi-cloud"></i>eCO2</span><strong data-reading="eco2">{{ latest.eco2 }}<small>ppm</small></strong></div>
+    <div><span><i class="bi bi-radioactive"></i>TVOC</span><strong data-reading="tvoc">{{ latest.tvoc }}<small>ppb</small></strong></div>
+  </div>
+  {% else %}<div class="sensor-empty"><i class="bi bi-inbox"></i><div><strong>No readings received</strong><span>Waiting for the next sensor update</span></div></div>{% endif %}
+  <a class="sensor-card-action" href="{% url 'node_detail' node.pk %}"><span>View node details</span><i class="bi bi-arrow-right"></i></a>
+</article></div>
+{% endwith %}
+{% empty %}<div class="col-12"><p class="empty">No sensor nodes configured.</p></div>{% endfor %}
+</div>
+<meta id="refreshInterval" content="{{ refresh_interval }}">
+{{ chart_data|json_script:"dashboardChartData" }}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="/static/js/dashboard-charts.js"></script>{% endblock %}

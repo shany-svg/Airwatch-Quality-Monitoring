@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><div class="page-kicker">Sensor node</div><h1>{{ node.node_name }}</h1><div class="text-secondary mt-1">{{ node.node_id }} &middot; {{ node.location }} &middot; <strong>{{ status }}</strong> &middot; Last communication {{ node.last_seen|default:"Never" }}</div></div></div>
+{% if latest %}<div class="row g-2 mb-3"><div class="col metric-card"><span>Temperature</span><strong>{{ latest.temperature }} C</strong></div><div class="col metric-card"><span>Humidity</span><strong>{{ latest.humidity }}%</strong></div><div class="col metric-card"><span>AQI</span><strong>{{ latest.aqi }}</strong></div><div class="col metric-card"><span>eCO2</span><strong>{{ latest.eco2 }}</strong></div><div class="col metric-card"><span>TVOC</span><strong>{{ latest.tvoc }}</strong></div></div>{% endif %}
+<div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+  <div class="btn-group"><a class="btn btn-outline-primary" href="?range=today">Today</a><a class="btn btn-outline-primary" href="?range=7">7 days</a><a class="btn btn-outline-primary" href="?range=30">30 days</a></div>
+  <form class="d-flex gap-2"><input type="hidden" name="range" value="custom"><input type="date" name="start" class="form-control" required><input type="date" name="end" class="form-control" required><button class="btn btn-primary">Apply</button></form>
+</div>
+<div class="row g-3"><div class="col-lg-6 chart-card"><canvas id="temperatureChart"></canvas></div><div class="col-lg-6 chart-card"><canvas id="humidityChart"></canvas></div><div class="col-lg-6 chart-card"><canvas id="aqiChart"></canvas></div><div class="col-lg-6 chart-card"><canvas id="eco2Chart"></canvas></div><div class="col-lg-12 chart-card"><canvas id="tvocChart"></canvas></div></div>
+<h2 class="mt-4">Alarm history</h2><table class="table"><tbody>{% for alarm in alarms %}<tr><td>{{ alarm.created_at }}</td><td>{{ alarm.alarm_type }}</td><td>{{ alarm.message }}</td><td>{{ alarm.is_resolved|yesno:"Resolved,Active" }}</td></tr>{% empty %}<tr><td>No alarms.</td></tr>{% endfor %}</tbody></table>
+{{ chart_data|json_script:"chartData" }}
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="/static/js/charts.js"></script>{% endblock %}
